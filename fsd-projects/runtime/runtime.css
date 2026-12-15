@@ -14,8 +14,9 @@ img {
 }
 
 body {
+  min-height: 20vh;
   margin: 0;
-  background-color: #00ccff;
+  background: #000000;
   font-family: Arial, sans-serif;
   text-align: center;
   overflow: hidden;
