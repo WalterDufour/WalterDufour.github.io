@@ -76,7 +76,7 @@ $(function () {
 
   function gameLoop() {
     // do not loop if dead or won
-    if (player.deadAndDeathAnimationDone) {
+    if (health <= 0 || player.deadAndDeathAnimationDone) {
       showGameOver();
       return;
     }
@@ -433,8 +433,7 @@ function keyboardControlActions() {
 
   if (
     keyPress.up &&
-    player.onGround &&
-    currentAnimationType !== animationTypes.lazer
+    player.onGround
   ) {
     //this only lets you jump if you are on the ground
     currentAnimationType = animationTypes.jump;
@@ -447,7 +446,6 @@ function keyboardControlActions() {
   if (keyPress.space && currentAnimationType !== animationTypes.lazer) {
     currentAnimationType = animationTypes.lazer;
     frameIndex = 11; // start partway through for more rapid shooting
-    player.speedY = 0; // stop vertical movement when shooting
     createProjectile();
   }
 }

@@ -1,52 +1,107 @@
 function moveScenery() {
   // TODO 2: Move background scenery based on current level speed
-  for (var i = 0; i < scenery.building.instances.length; i++){
-    var buildingInstance.x = scenery.building.insstances[i];
-    buildingInstance.x += buildingInstance.speedX + currentLevel.speed;
+  var scenerySpeed =
+    currentLevel.scenerySpeed !== undefined
+      ? currentLevel.scenerySpeed
+      : currentLevel.speed;
 
-    if (buildingInstance.x + buildingInstance.width < 0){
-      
+  for (var i = 0; i < scenery.building.instances.length; i++){
+    var buildingInstance = scenery.building.instances[i];
+    buildingInstance.x += buildingInstance.speedX + scenerySpeed;
+
+    if (buildingInstance.x + buildingInstance.width < 0) {
+      buildingInstance.x = scenery.building.loopWidth;
+    }
+  }
+
+  for (var i = 0; i < scenery.lamp.instances.length; i++){
+    var lampInstance = scenery.lamp.instances[i];
+    lampInstance.x += lampInstance.speedX + scenerySpeed;
+
+    if (lampInstance.x + lampInstance.width < 0){
+      lampInstance.x = scenery.lamp.loopWidth;
     }
   }
 }
+
 function generateLevel() {
   // TODO 3: Generate the current level's game objects
+  for (var i = 0; i < currentLevel.gameObjects.length; i++){
+    var currentObject = currentLevel.gameObjects[i];
+    create(currentObject)
+  }
 }
 
 function create(obj) {
   // TODO 4: Create a game object based on its type and kind
-
-  /*
-  The Keys are all of the possible string values that can be used... the value is the name of the function call.
-
-  obj.type is the string value that dicatates what is being created, which should match a key in const objType. obj.type would give a string that matches with a key to give make'...'
-
-  objType[obj.type] is a place holder for the name of the function call so once (obj) is added at the end the computer reads it as such
-  *///conditional added so only 'truthy' runs... only if the type exists so nothing breaks and it skips anything that is undefined// 
-
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
- 
-
-
-
-
+  if (obj.type === "obstacle") {
+    makeObstacle(obj);
+  } else if (obj.type === "enemy") {
+    makeEnemy(obj);
+  } else if (obj.type === "powerup") {
+    makePowerup(obj);
+  } else if (obj.type === "goal") {
+    makeGoal(obj);
+  } else if (obj.type === "platform") {
+    makePlatform(obj);
+  }
+} 
 
 function filterObjects(type) {
   // TODO 5: Return only the game objects of the specified type
+  var matchingObjects = [];
+  for (var i = 0; i < gameObjects.length; i++) {
+    if (gameObjects[i].type === type) {
+      matchingObjects.push(gameObjects[i]);
+    }
+  }
+  return matchingObjects;
 }
 
 function moveGameObjects(objectList) {
   // TODO 6: Move all game objects of a single type based on speeds
+  for (var i = 0; i < objectList.length; i++) {
+    var gameObject = objectList[i];
+    gameObject.x += gameObject.speedX - currentLevel.speed;
+  }
 }
+
 function handleProjectileCollisions() {
   // TODO 8: Handle collisions between projectiles and enemies
+  for (var i = 0; i < gameObjects.length; i++) {
+    var currentObject = gameObjects[i];
+    for (var j = 0; j < projectiles.length; j++) {
+      var currentProjectile = projectiles[j];
+      if (isCollidingWithProjectile(currentObject, currentProjectile)) {
+        handleProjectileObjectCollision(j, i);
+        break;
+      }
+    }
+  }
 }
 
 function handleHallebotGenericCollisions() {
   // TODO 9: Handle collisions between Hallebot and game objects
+  for (var i = 0; i < gameObjects.length; i++) {
+    var currentObject = gameObjects[i];
+    if (currentObject.type !== "platform") {
+      if (isGenericCollision(currentObject)) {
+        handleHallebotGenericCollision(i);
+      }
+    }
+  }
 }
 
 function triggerLevelTransition() {
   // TODO 10: Transition to the next level or show win screen
+  currentLevelIndex++;
+  gameObjects = [];
+
+  if (currentLevelIndex >= LEVELS.length) {
+    player.winConditionMet = true;
+    return;
+  }
+
+  currentLevel = LEVELS[currentLevelIndex];
+  generateLevel();
 }
